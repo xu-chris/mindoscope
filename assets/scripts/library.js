@@ -72,10 +72,12 @@ export function createLibrary({ onOpen, onDelete }) {
       remove.addEventListener('click', () => {
         if (armed === null) {
           remove.classList.add('armed');
-          remove.title = `Click again to delete ${map.name}`;
+          remove.dataset.confirm = 'Really delete? Click again';
+          remove.title = '';
           armed = window.setTimeout(() => {
             armed = null;
             remove.classList.remove('armed');
+            delete remove.dataset.confirm;
             remove.title = `Delete ${map.name}`;
           }, 4000);
 
