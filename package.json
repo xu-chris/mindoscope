@@ -1,7 +1,7 @@
 {
   "name": "mind-o-scope",
   "version": "0.7.2",
-  "description": "An alternative Mind Map visualization inspired by microscopes. Runs entirely in the browser — no server, no upload.",
+  "description": "An alternative Mind Map visualization inspired by microscopes. Runs entirely in the browser \u2014 no server, no upload.",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -11,7 +11,7 @@
   "type": "module",
   "private": true,
   "engines": {
-    "node": ">=20"
+    "node": ">=20.19.0"
   },
   "scripts": {
     "build": "npm run build:css && npm run build:js",
