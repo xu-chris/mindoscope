@@ -204,6 +204,24 @@ export function buildMindmap({ record, settings, onReset, onDelete }) {
   }
 
   /**
+   * Flattens a hierarchy depth-first, parents before children.
+   *
+   * `descendants()` walks breadth-first, which would group the list by level and feed
+   * the colour counter every top-level branch before any of their children. The old
+   * d3 v3 layouts handed back pre-order, and the visualization depends on it.
+   *
+   * @param  {Object} root The hierarchy root
+   * @return {Array}       Every node, in pre-order
+   */
+  function preorder(root) {
+    const nodes = [];
+
+    root.eachBefore((node) => nodes.push(node));
+
+    return nodes;
+  }
+
+  /**
    * Calculates the depth recursively
    * @param  {root} obj The current object (it's recursive!)
    * @return {int}      The depth
@@ -258,9 +276,9 @@ export function buildMindmap({ record, settings, onReset, onDelete }) {
    * @param {Object} root The packed hierarchy root
    */
   function removePlaceholders(root) {
-    // `each` reads `node.children` right after visiting a node, so pruning here keeps
-    // the traversal from ever descending into a placeholder.
-    root.each(function (node) {
+    // `eachBefore` reads `node.children` right after visiting a node, so pruning here
+    // keeps the traversal from ever descending into a placeholder.
+    root.eachBefore(function (node) {
       if (node.children) {
         node.children = node.children.filter(
           (child) => child.data.name !== PLACEHOLDER
@@ -327,8 +345,6 @@ export function buildMindmap({ record, settings, onReset, onDelete }) {
    * @return {Object}      Selection of every circle
    */
   function drawCircle(nodes) {
-    let nodeTree = 0;
-
     return svg.selectAll('circle')
       .data(nodes) // getting the data for every node
         .enter() // this is the D3 foreach loop
@@ -346,12 +362,10 @@ export function buildMindmap({ record, settings, onReset, onDelete }) {
             .attr('r', (d) => d.r)
             .style('fill', function (d) {
               // Setting the color based on the hierarchy
-              if (d.depth === 1) {
-                nodeTree += 1;
-              }
+              const key = branchKey.get(d.data) ?? 0;
 
               if (d.children || d.depth === 1) {
-                return (d.depth % 2) === 0 ? color(nodeTree) : lighten(nodeTree);
+                return (d.depth % 2) === 0 ? color(key) : lighten(key);
               }
 
               return null;
@@ -400,11 +414,10 @@ export function buildMindmap({ record, settings, onReset, onDelete }) {
   function drawNodeList(listRoot) {
     // Options
     const indent = 12;
-    let nodeTree = 0;
 
     // Dynamic variables
     const ul = $sbTreelist.append('ul');
-    const nodes = listRoot.descendants();
+    const nodes = preorder(listRoot);
 
     // list nodes
     const items = ul.selectAll('li.' + treelistItemClass)
@@ -437,12 +450,7 @@ export function buildMindmap({ record, settings, onReset, onDelete }) {
     nodes.forEach(function (d, i) {
       d.x = rows[i] - rootTop;
       d.y = d.depth * indent;
-
-      if (d.depth === 1) {
-        nodeTree += 1;
-      }
-
-      d.value = nodeTree;
+      d.value = branchKey.get(d.data) ?? 0;
     });
 
     values
@@ -726,7 +734,10 @@ export function buildMindmap({ record, settings, onReset, onDelete }) {
    * what was dropped in — no server round trip.
    */
   function optionDownload() {
-    const blob = new Blob([record.xml], { type: 'application/x-freemind' });
+    // TextDecoder drops a leading byte order mark; restore it so the file that
+    // comes back out is the one that went in.
+    const xml = record.hasBom ? `\ufeff${record.xml}` : record.xml;
+    const blob = new Blob([xml], { type: 'application/x-freemind' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
 
@@ -1110,6 +1121,7 @@ export function buildMindmap({ record, settings, onReset, onDelete }) {
   let nodelist;
   let node;
   let nodesByData;
+  let branchKey;
 
   /**
    * This is the init function. It brings the whole thing to life by calling every single needed function
@@ -1132,6 +1144,15 @@ export function buildMindmap({ record, settings, onReset, onDelete }) {
     // hierarchies still point at the same data objects, which is how the two views
     // recognise each other's nodes.
     const listRoot = hierarchy(data);
+
+    // One palette key per top-level branch, taken from the order in the file. Both
+    // views read it from here: deriving it by counting during a traversal gave the
+    // sidebar and the diagram different colours, because the diagram sorts its
+    // children by size and the sidebar does not.
+    branchKey = new Map([[listRoot.data, 0]]);
+    (listRoot.children ?? []).forEach(function (child, index) {
+      child.eachBefore((n) => branchKey.set(n.data, index + 1));
+    });
 
     addPlaceholders(data);
 
@@ -1168,7 +1189,7 @@ export function buildMindmap({ record, settings, onReset, onDelete }) {
     // Removing the placeholders
     removePlaceholders(root);
 
-    const nodes = root.descendants();
+    const nodes = preorder(root);
 
     // Centering the one child nodes
     centerNodes(nodes);
