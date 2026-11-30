@@ -17,7 +17,7 @@ Dropping a `.mm` file parses it in the browser and stores it in **IndexedDB**, k
 A few things follow from that:
 
 - The link in the sidebar (`…/#a3b0b845`) reopens the Mind Map **in this browser only**. It is a bookmark, not a share link.
-- To give a Mind Map to someone else, use **Download** — it hands back the original `.mm` file, byte for byte.
+- To give a Mind Map to someone else, use **Download** — it hands back the original `.mm` file byte for byte, whatever encoding it used.
 - Dropping the same file again reuses the same entry and the same link, because the id comes from the contents.
 - **Delete** is final. The copy in your browser is the only one, so the button asks for a second click.
 - Clearing site data for this page removes every stored Mind Map.

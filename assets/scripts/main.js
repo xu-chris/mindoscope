@@ -64,7 +64,7 @@ const library = createLibrary({
  *
  * @param {String} text          The file contents
  * @param {String} fallbackName  Used when the root node has no label
- * @param {Object} [meta]        `hasBom` keeps a byte order mark for the download
+ * @param {Object} [meta]        `bytes` is the untouched file, kept for the download
  */
 async function importMindmap(text, fallbackName, meta = {}) {
   const tree = parseFreemind(text);
@@ -78,8 +78,7 @@ async function importMindmap(text, fallbackName, meta = {}) {
     nodes: countNodes(tree),
     createdAt: existing ? existing.createdAt : now,
     updatedAt: now,
-    hasBom: Boolean(meta.hasBom),
-    xml: text,
+    bytes: meta.bytes ?? new TextEncoder().encode(text),
     tree,
   });
 

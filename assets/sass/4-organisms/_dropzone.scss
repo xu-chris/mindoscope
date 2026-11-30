@@ -66,16 +66,19 @@ $dropzone-size: var(--dropzone-size, 500px);
     border-style: solid;
   }
 
+  // Padding in per cent keeps the same proportion of the circle free for text at
+  // every size; a fixed inset left only a few characters' width once the circle
+  // shrank to fit a landscape phone.
   .dz-message {
     text-align: center;
     margin: 0;
-    padding: 0 3em;
+    padding: 0 12%;
   }
 
   .dz-error-message {
     display: none;
     margin-top: $padding;
-    padding: 0 3em;
+    padding: 0 12%;
     color: $red;
     font-size: $font-size-small;
   }

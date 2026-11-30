@@ -57,6 +57,40 @@ function toTree(node) {
 }
 
 /**
+ * Reads the encoding out of an XML declaration, so a file that is not UTF-8 is
+ * decoded as what it says it is rather than turned into replacement characters.
+ *
+ * The declaration is ASCII-compatible in every encoding Freemind writes, so the
+ * first bytes can be read as Latin-1 to find it.
+ *
+ * @param  {Uint8Array} bytes The raw file
+ * @return {String}           An encoding label for TextDecoder
+ */
+function declaredEncoding(bytes) {
+  const prolog = String.fromCharCode(...bytes.slice(0, 120));
+  const match = /<\?xml[^>]*\bencoding\s*=\s*["']([\w-]+)["']/i.exec(prolog);
+
+  return match ? match[1] : 'utf-8';
+}
+
+/**
+ * Decodes a .mm file to text, honouring the encoding it declares.
+ *
+ * @param  {ArrayBuffer} buffer The raw file
+ * @return {String}             The file as text
+ */
+export function decodeFreemind(buffer) {
+  const bytes = new Uint8Array(buffer);
+  const encoding = declaredEncoding(bytes);
+
+  try {
+    return new TextDecoder(encoding).decode(buffer);
+  } catch {
+    return new TextDecoder().decode(buffer);
+  }
+}
+
+/**
  * Parses the contents of a .mm file into a tree.
  *
  * @param  {String} xml The raw file contents

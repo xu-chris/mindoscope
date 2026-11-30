@@ -6,8 +6,9 @@
  * UTF-16 doubling. Browsers that block IndexedDB fall back to localStorage, which is
  * enough for small maps.
  *
- * A record is `{id, name, nodes, createdAt, updatedAt, xml, tree}`, where `xml` is the
- * untouched file so "Download" can hand back exactly what was dropped in.
+ * A record is `{id, name, nodes, createdAt, updatedAt, bytes, tree}`, where `bytes` is
+ * the file exactly as it arrived, so "Download" hands back the same bytes whatever
+ * encoding the file used.
  */
 
 const DB_NAME = 'mind-o-scope';
@@ -58,14 +59,22 @@ function transact(db, mode, run) {
  */
 const fallback = {
   put(record) {
-    window.localStorage.setItem(FALLBACK_PREFIX + record.id, JSON.stringify(record));
+    const stored = { ...record, bytes: toBase64(record.bytes) };
+
+    window.localStorage.setItem(FALLBACK_PREFIX + record.id, JSON.stringify(stored));
 
     return record;
   },
   get(id) {
     const raw = window.localStorage.getItem(FALLBACK_PREFIX + id);
 
-    return raw ? JSON.parse(raw) : undefined;
+    if (!raw) {
+      return undefined;
+    }
+
+    const stored = JSON.parse(raw);
+
+    return { ...stored, bytes: fromBase64(stored.bytes) };
   },
   remove(id) {
     window.localStorage.removeItem(FALLBACK_PREFIX + id);
@@ -76,6 +85,36 @@ const fallback = {
       .map((key) => JSON.parse(window.localStorage.getItem(key)));
   },
 };
+
+/**
+ * JSON cannot carry a byte array, so the localStorage mirror keeps it as base64.
+ * IndexedDB stores the bytes as they are and needs none of this.
+ */
+function toBase64(bytes) {
+  if (!bytes) {
+    return '';
+  }
+
+  let binary = '';
+
+  // Chunked: spreading a multi-megabyte array into one call overflows the stack.
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  }
+
+  return window.btoa(binary);
+}
+
+/** Reads back what `toBase64` wrote. */
+function fromBase64(text) {
+  if (!text) {
+    return new Uint8Array();
+  }
+
+  const binary = window.atob(text);
+
+  return Uint8Array.from(binary, (character) => character.charCodeAt(0));
+}
 
 let dbPromise = null;
 
