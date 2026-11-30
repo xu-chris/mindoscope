@@ -1,4 +1,10 @@
+// Below this the circle no longer shares the screen with anything, so the upload
+// page stops positioning its parts around the centre and simply stacks them.
+$upload-narrow: "(max-width: 720px), (max-height: 620px)";
+
 #upload {
+  --dropzone-size: 500px;
+
   position: relative;
   height: 100%;
   // The circle alone fills a 500px-tall viewport, so the library below it has to be
@@ -6,4 +12,62 @@
   overflow-y: auto;
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
+
+  @media #{$upload-narrow} {
+    // Leaves room beside the circle for the examples, which are stacked under it.
+    --dropzone-size: min(72vw, 42vh);
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: $padding * 2 $padding;
+
+    .dropzone,
+    .examples,
+    .library {
+      position: static;
+      flex-shrink: 0;
+      margin-left: 0;
+      margin-top: 0;
+      @include transform(none);
+    }
+
+    .dropzone {
+      margin-bottom: $padding * 2;
+
+      // Scaling on tap is a pointer affordance and only leaves the circle stuck
+      // enlarged on a touch screen.
+      &:hover {
+        @include transform(none);
+      }
+    }
+
+    // Side by side under the circle, fully visible: there is no hover here to
+    // pull a half-hidden card out with.
+    .examples {
+      display: flex;
+      gap: $padding;
+
+      .example {
+        margin-left: 0;
+        margin-bottom: 0;
+
+        &,
+        &:hover:not(:disabled) {
+          @include transform(rotate(var(--tilt, 0deg)) scale(1));
+        }
+
+        &:active,
+        &.dragging {
+          @include transform(rotate(var(--tilt, 0deg)) scale(.96));
+        }
+      }
+    }
+
+    .library {
+      width: 100%;
+      max-width: 420px;
+      margin-top: $padding * 2;
+    }
+  }
 }

@@ -1,3 +1,4 @@
+$dropzone-size: var(--dropzone-size, 500px);
 
 .dropzone {
 
@@ -10,11 +11,11 @@
   @include border-radius(50%);
   position: absolute;
   top: 50%;
-  margin-top: -250px;
   left: 50%;
-  margin-left: -250px;
-  height: 500px;
-  width: 500px;
+  width: $dropzone-size;
+  height: $dropzone-size;
+  margin-top: calc(#{$dropzone-size} / -2);
+  margin-left: calc(#{$dropzone-size} / -2);
   text-align: center;
   border: 3px dashed $green;
   cursor: pointer;

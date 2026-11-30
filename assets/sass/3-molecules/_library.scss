@@ -8,7 +8,7 @@
 .library {
   position: absolute;
   top: 50%;
-  margin-top: 270px;
+  margin-top: calc(var(--dropzone-size, 500px) / 2 + #{$padding * 2});
   left: 50%;
   width: 500px;
   // Never wider than the viewport, so the delete buttons stay reachable on a phone.
