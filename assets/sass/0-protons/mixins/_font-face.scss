@@ -1,0 +1,22 @@
+/**
+ * Replaces Bourbon's `font-face`.
+ *
+ * The original emitted five formats for IE8 and old Android. woff2 covers every
+ * browser this project targets, with woff as the single fallback, so the eot/ttf/svg
+ * variants are no longer referenced.
+ *
+ * @param {String} $font-family The family name to declare
+ * @param {String} $file-path   The path to the font files, without extension
+ * @param {String} $weight      The weight this file provides
+ * @param {String} $style       The style this file provides
+ */
+@mixin font-face($font-family, $file-path, $weight: normal, $style: normal) {
+  @font-face {
+    font-family: $font-family;
+    font-weight: $weight;
+    font-style: $style;
+    font-display: swap;
+    src: url('#{$file-path}.woff2') format('woff2'),
+         url('#{$file-path}.woff') format('woff');
+  }
+}

@@ -9,13 +9,13 @@
   }
   button, .button, div button {
     float: left;
+    // The parts sit flush; only their outer corners stay rounded, so the group
+    // reads as one control. The separator is drawn by `.justified` below.
     &:first-child:not(:last-child):not(.dropdown-toggle) {
       @include border-right-radius(0);
-      margin-right: 1px;
     }
     &:not(:first-child):not(:last-child):not(.dropdown-toggle) {
       @include border-radius(0);
-      margin-right: 1px;
     }
     &:last-child:not(:first-child):not(.dropdown-toggle) {
       @include border-left-radius(0);
@@ -28,18 +28,18 @@
       margin: 0;
     }
   }
+  // Was a fixed table with 1px border-spacing. Real <button> elements do not take
+  // `display: table-cell` in WebKit, so they collapsed to their 1% width; a flex row
+  // gives the same equal-width segments and works for buttons and links alike.
   &.justified {
-    display: table;
+    display: flex;
     width: 100%;
-    table-layout: fixed;
-    border-collapse: separate;
-    border-spacing: 1px;
 
     > button, > .button, > div {
-      display: table-cell;
+      flex: 1 1 0;
+      min-width: 0;
       margin: 0;
       float: none;
-      width: 1%;
       text-align: center;
       &:before {
         @include box-sizing(border-box);
@@ -47,6 +47,12 @@
       &:after {
         @include box-sizing(border-box);
       }
+    }
+
+    // A hairline tells the parts apart. The old 1px of border-spacing left a gap
+    // instead, which showed each part's drop shadow as a trench.
+    > * + * {
+      border-left: 1px solid rgba(0, 0, 0, .12);
     }
   }
 }

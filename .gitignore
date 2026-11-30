@@ -1,5 +1,11 @@
+# Build output — produced by `npm run build`, deployed by the Pages workflow
+assets/dist/
+
+# Dependencies
+node_modules/
+
+# Editors and OS
 .DS_Store
 zui-mindmap.sublime-workspace
 config.codekit
-assets/sass/.sass-cache
 Test Mindmaps

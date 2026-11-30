@@ -1,0 +1,78 @@
+/**
+ * The example Mind Maps, sitting half off the left edge of the window.
+ *
+ * Small cards, each tilted by a random amount so the pile looks dropped there
+ * rather than laid out, waiting to be pulled into the circle.
+ */
+// How much of a card is on screen at rest, and how far it has to travel to be
+// fully visible with a little room to spare from the window edge.
+$card-width: 110px;
+$card-peek: 55px;
+$card-reveal: $card-width - $card-peek + $padding;
+
+.examples {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  @include transform(translateY(-50%));
+  z-index: 10;
+
+  .example {
+    display: block;
+    position: relative;
+    // Half the card hangs off the edge, inviting it to be pulled out.
+    margin-left: -($card-width - $card-peek);
+    margin-bottom: $padding;
+    width: $card-width;
+    height: 85px;
+    padding: $padding;
+    text-align: left;
+    white-space: normal;
+    cursor: grab;
+    background: #fff;
+    @include border-radius(5px);
+    // A tight contact shadow under a softer cast one, so the card lifts off the
+    // background instead of lying flat on it.
+    @include box-shadow(0 1px 1px rgba(0, 0, 0, .14), 0 4px 9px rgba(0, 0, 0, .2));
+
+    // Every state lists the same transform functions in the same order. A state
+    // that drops one makes the browser interpolate decomposed matrices instead of
+    // each function, which reintroduces a translation and drifts the card vertically.
+    @include transform(translateX(0) rotate(var(--tilt, 0deg)) scale(1));
+    @include transition(transform 200ms ease-out);
+
+    &:hover:not(:disabled) {
+      background: #fff;
+      // Come fully into view and straighten up when reached for, so the whole
+      // title can be read.
+      @include transform(translateX($card-reveal) rotate(calc(var(--tilt, 0deg) / 3)) scale(1));
+    }
+
+    &:active,
+    &.dragging {
+      cursor: grabbing;
+      @include transform(translateX($card-reveal) rotate(calc(var(--tilt, 0deg) / 3)) scale(.96));
+    }
+  }
+
+  .example-name {
+    display: block;
+    font-weight: bold;
+    font-size: $font-size-small;
+    line-height: 1.3;
+    // Long names stay on one line per word rather than being cut mid-word.
+    overflow-wrap: break-word;
+  }
+
+  .example-meta {
+    display: block;
+    font-size: 11px;
+    color: lighten(#000, 55%);
+    margin-top: 2px;
+  }
+
+  // The circle already fills a small window; the cards would sit on top of it.
+  @media (max-width: 720px), (max-height: 420px) {
+    display: none;
+  }
+}
