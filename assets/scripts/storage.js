@@ -177,15 +177,26 @@ export async function touchMindmap(id) {
   }
 }
 
-/** djb2, the fallback for pages served without a secure context. */
+/**
+ * The fallback id for pages served without a secure context.
+ *
+ * Two independently seeded FNV-1a passes, concatenated to 64 bits — the same width
+ * the SHA-256 path is truncated to. A single 32-bit hash would start colliding
+ * across a few tens of thousands of Mind Maps, and a collision here means one
+ * silently replacing another.
+ */
 function simpleHash(text) {
-  let hash = 5381;
+  let a = 0x811c9dc5;
+  let b = 0xcbf29ce4;
 
   for (let i = 0; i < text.length; i += 1) {
-    hash = ((hash << 5) + hash + text.charCodeAt(i)) >>> 0;
+    const code = text.charCodeAt(i);
+
+    a = Math.imul(a ^ code, 0x01000193) >>> 0;
+    b = Math.imul(b ^ (code + i), 0x85ebca6b) >>> 0;
   }
 
-  return hash.toString(16).padStart(8, '0');
+  return a.toString(16).padStart(8, '0') + b.toString(16).padStart(8, '0');
 }
 
 /**
@@ -213,25 +224,5 @@ export async function contentId(text) {
       .join('');
   } catch {
     return simpleHash(text);
-  }
-}
-
-/**
- * Reports how much of the browser's storage quota is in use, when the browser
- * supports the Storage API.
- *
- * @return {Promise<{usage: Number, quota: Number}|null>} The estimate, or null
- */
-export async function storageEstimate() {
-  if (!navigator.storage?.estimate) {
-    return null;
-  }
-
-  try {
-    const { usage = 0, quota = 0 } = await navigator.storage.estimate();
-
-    return { usage, quota };
-  } catch {
-    return null;
   }
 }

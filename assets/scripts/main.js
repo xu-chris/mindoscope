@@ -17,6 +17,7 @@ import {
 } from './storage.js';
 import { loadSettings, saveSetting } from './settings.js';
 import { createDropzone } from './dropzone.js';
+import { createExamples, loadExample } from './examples.js';
 import { createLibrary } from './library.js';
 import { buildMindmap } from './mindmap.js';
 
@@ -24,6 +25,9 @@ import 'intro.js/introjs.css';
 
 /** The visualization currently on screen, if any. */
 let current = null;
+
+/** Bumped per navigation, so a slower route cannot overwrite a newer one. */
+let routeToken = 0;
 
 const settings = loadSettings();
 
@@ -55,33 +59,57 @@ const library = createLibrary({
   },
 });
 
+/**
+ * Parses, stores and opens a Mind Map. Shared by the drop area and the examples.
+ *
+ * @param {String} text          The file contents
+ * @param {String} fallbackName  Used when the root node has no label
+ * @param {Object} [meta]        `hasBom` keeps a byte order mark for the download
+ */
+async function importMindmap(text, fallbackName, meta = {}) {
+  const tree = parseFreemind(text);
+  const id = await contentId(text);
+  const existing = await loadMindmap(id);
+  const now = Date.now();
+
+  await saveMindmap({
+    id,
+    name: tree.name || fallbackName,
+    nodes: countNodes(tree),
+    createdAt: existing ? existing.createdAt : now,
+    updatedAt: now,
+    hasBom: Boolean(meta.hasBom),
+    xml: text,
+    tree,
+  });
+
+  dropzone.succeed();
+  notify(null);
+
+  // Let the drop area finish its animation before swapping screens.
+  window.setTimeout(() => {
+    window.location.hash = id;
+  }, 600);
+}
+
 const dropzone = createDropzone({
-  onFile: async (text, file) => {
-    const tree = parseFreemind(text);
-    const id = await contentId(text);
-    const existing = await loadMindmap(id);
-    const now = Date.now();
-
-    await saveMindmap({
-      id,
-      name: tree.name || file.name.replace(/\.(mm|xml)$/i, ''),
-      nodes: countNodes(tree),
-      createdAt: existing ? existing.createdAt : now,
-      updatedAt: now,
-      xml: text,
-      tree,
-    });
-
-    dropzone.succeed();
-    notify(null);
-
-    // Let the drop area finish its animation before swapping screens.
-    window.setTimeout(() => {
-      window.location.hash = id;
-    }, 600);
-  },
+  onFile: importMindmap,
+  onExample: (file) => openExample(file),
   onError: notify,
 });
+
+/** Loads one of the bundled example Mind Maps. */
+async function openExample(file) {
+  try {
+    const { text, name } = await loadExample(file);
+
+    await importMindmap(text, name);
+  } catch (error) {
+    dropzone.fail(error.message || 'That example could not be loaded.');
+  }
+}
+
+createExamples({ onPick: openExample });
 
 /** Tears down the open Mind Map and returns to the upload screen. */
 async function showUpload() {
@@ -100,12 +128,17 @@ async function showUpload() {
 
 /** Opens a stored Mind Map, or falls back to the upload screen when it is gone. */
 async function showMindmap(id) {
+  const token = routeToken;
   const record = await loadMindmap(id);
 
+  if (token !== routeToken) {
+    return;
+  }
+
   if (!record) {
-    notify('That Mind Map is not stored in this browser.');
     window.history.replaceState(null, '', window.location.pathname);
     await showUpload();
+    notify('That Mind Map is not stored in this browser.');
 
     return;
   }
@@ -116,6 +149,10 @@ async function showMindmap(id) {
   }
 
   await touchMindmap(id);
+
+  if (token !== routeToken) {
+    return;
+  }
 
   current = buildMindmap({
     record,
@@ -132,6 +169,8 @@ async function showMindmap(id) {
 
 /** Routes on the URL fragment, which is the permalink to a stored Mind Map. */
 async function route() {
+  routeToken += 1;
+
   const id = window.location.hash.replace(/^#\/?/, '').trim();
 
   if (id) {
@@ -141,9 +180,25 @@ async function route() {
   }
 }
 
+/**
+ * Opens or closes the sidebar so a tour step can actually point at its target.
+ * The sidebar sits off-canvas until `.show` is set, which left the steps about the
+ * tree list, the search field and the link highlighting nothing and pushing their
+ * tooltip off the edge of the window.
+ *
+ * @param {Boolean} open Whether the sidebar should be open
+ */
+function setSidebar(open) {
+  const sidebar = document.getElementById('sidebar');
+  const menubutton = document.getElementById('menubutton');
+
+  sidebar.classList.toggle('show', open);
+  menubutton.classList.toggle('active', open);
+}
+
 /** Starts the guided tour. */
 function startIntro() {
-  introJs().setOptions({
+  const tour = introJs.tour().setOptions({
     tooltipPosition: 'auto',
     positionPrecedence: ['left', 'right', 'bottom', 'top'],
     steps: [
@@ -200,7 +255,26 @@ function startIntro() {
         intro: 'Allright. Have fun. And if you\'re lost in hyperspace, here\'s where you can restart the help tour <span class="icon-smile-o"></span>.',
       },
     ],
-  }).start();
+  });
+
+  // The sidebar has to be open for the steps that live inside it, and the settings
+  // pane for the two that describe it.
+  tour.onBeforeChange(function (element) {
+    const inSidebar = Boolean(element && document.getElementById('sidebar').contains(element));
+
+    setSidebar(inSidebar || element === document.getElementById('menubutton'));
+
+    const settings = document.getElementById('settings');
+    const wantsSettings = element === document.getElementById('openSettings');
+
+    settings.classList.toggle('show', wantsSettings);
+    document.getElementById('openSettings').classList.toggle('active', wantsSettings);
+  });
+
+  tour.onExit(() => setSidebar(false));
+  tour.onComplete(() => setSidebar(false));
+
+  tour.start();
 }
 
 document.getElementById('tourbutton').addEventListener('click', startIntro);

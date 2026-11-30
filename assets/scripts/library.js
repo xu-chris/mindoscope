@@ -7,7 +7,7 @@
  * its link was lost.
  */
 
-import { listMindmaps, storageEstimate } from './storage.js';
+import { listMindmaps } from './storage.js';
 
 /** Formats a timestamp the way a file listing would. */
 function formatDate(timestamp) {
@@ -15,20 +15,6 @@ function formatDate(timestamp) {
     dateStyle: 'medium',
     timeStyle: 'short',
   }).format(new Date(timestamp));
-}
-
-/** Formats a byte count for the storage hint. */
-function formatBytes(bytes) {
-  const units = ['B', 'kB', 'MB', 'GB'];
-  let value = bytes;
-  let unit = 0;
-
-  while (value >= 1024 && unit < units.length - 1) {
-    value /= 1024;
-    unit += 1;
-  }
-
-  return `${value < 10 && unit > 0 ? value.toFixed(1) : Math.round(value)} ${units[unit]}`;
 }
 
 /**
@@ -43,6 +29,8 @@ export function createLibrary({ onOpen, onDelete }) {
   const section = document.getElementById('library');
   const list = section.querySelector('.library-list');
   const hint = section.querySelector('.library-hint');
+
+  hint.textContent = 'Stored in this browser only';
 
   /** Re-reads local storage and rebuilds the list. */
   async function refresh() {
@@ -77,21 +65,30 @@ export function createLibrary({ onOpen, onDelete }) {
       remove.className = 'library-delete icon-times';
       remove.title = `Delete ${map.name}`;
       remove.setAttribute('aria-label', `Delete ${map.name}`);
-      remove.addEventListener('click', () => onDelete(map.id));
+
+      // Same safeguard as the Delete button in the sidebar: this is the only copy.
+      let armed = null;
+
+      remove.addEventListener('click', () => {
+        if (armed === null) {
+          remove.classList.add('armed');
+          remove.title = `Click again to delete ${map.name}`;
+          armed = window.setTimeout(() => {
+            armed = null;
+            remove.classList.remove('armed');
+            remove.title = `Delete ${map.name}`;
+          }, 4000);
+
+          return;
+        }
+
+        window.clearTimeout(armed);
+        onDelete(map.id);
+      });
 
       item.append(open, remove);
       list.append(item);
     });
-
-    const estimate = await storageEstimate();
-
-    if (estimate && estimate.quota > 0) {
-      hint.textContent =
-        `Stored in this browser only · ${formatBytes(estimate.usage)} of ` +
-        `${formatBytes(estimate.quota)} used`;
-    } else {
-      hint.textContent = 'Stored in this browser only';
-    }
   }
 
   return { refresh };

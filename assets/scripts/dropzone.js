@@ -7,17 +7,20 @@
  * always driven its states from.
  */
 
+import { EXAMPLE_TYPE } from './examples.js';
+
 const MAX_BYTES = 20 * 1024 * 1024;
 
 /**
  * Wires up drag-and-drop and click-to-pick on the drop area.
  *
  * @param  {Object}   options
- * @param  {Function} options.onFile  Receives `(text, file)` for an accepted file
- * @param  {Function} options.onError Receives a message to display
- * @return {Object}                   A handle exposing `succeed()` and `reset()`
+ * @param  {Function} options.onFile    Receives `(text, name, meta)` for a file
+ * @param  {Function} options.onExample Receives the path of a dropped example
+ * @param  {Function} options.onError   Receives a message to display
+ * @return {Object}                     A handle exposing `succeed()` and `reset()`
  */
-export function createDropzone({ onFile, onError }) {
+export function createDropzone({ onFile, onExample, onError }) {
   const zone = document.getElementById('dropzone');
   const input = document.getElementById('fileInput');
 
@@ -33,7 +36,7 @@ export function createDropzone({ onFile, onError }) {
   /** Shows an error on the drop area and reports it to the caller. */
   function fail(reason) {
     setState('error');
-    zone.querySelector('.dz-error-message').textContent = reason;
+    zone.querySelector('.dz-error-message span').textContent = reason;
     onError(reason);
   }
 
@@ -58,9 +61,15 @@ export function createDropzone({ onFile, onError }) {
     setState('dropped');
 
     try {
-      const text = await file.text();
+      const buffer = await file.arrayBuffer();
+      const bytes = new Uint8Array(buffer, 0, Math.min(3, buffer.byteLength));
+      const hasBom = bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf;
 
-      await onFile(text, file);
+      await onFile(
+        new TextDecoder().decode(buffer),
+        file.name.replace(/\.(mm|xml)$/i, ''),
+        { hasBom }
+      );
     } catch (error) {
       fail(error.message || 'This file could not be read.');
     }
@@ -96,7 +105,16 @@ export function createDropzone({ onFile, onError }) {
   zone.addEventListener('drop', (event) => {
     event.preventDefault();
     depth = 0;
-    handle(event.dataTransfer.files[0]);
+
+    const example = event.dataTransfer.getData(EXAMPLE_TYPE) ||
+      event.dataTransfer.getData('text/plain');
+
+    if (event.dataTransfer.files.length > 0) {
+      handle(event.dataTransfer.files[0]);
+    } else if (example) {
+      setState('dropped');
+      onExample(example);
+    }
   });
 
   zone.addEventListener('click', (event) => {
@@ -128,5 +146,7 @@ export function createDropzone({ onFile, onError }) {
       setState(null);
       zone.querySelector('.dz-error-message span').textContent = '';
     },
+    /** Reports a problem without taking the drop area out of service. */
+    fail,
   };
 }
