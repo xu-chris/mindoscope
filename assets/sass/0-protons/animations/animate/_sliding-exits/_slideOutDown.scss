@@ -1,5 +1,3 @@
-@use '../properties' as *;
-
 @include keyframes(slideOutDown) {
 	0% {
   	@include transform(translateY(0));

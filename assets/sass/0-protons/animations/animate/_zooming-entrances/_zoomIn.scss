@@ -1,5 +1,3 @@
-@use '../properties' as *;
-
 @include keyframes(zoomIn) {
   0% {
     opacity: 0;
