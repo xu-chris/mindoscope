@@ -35,20 +35,23 @@ $card-reveal: $card-width - $card-peek + $padding;
     // background instead of lying flat on it.
     @include box-shadow(0 1px 1px rgba(0, 0, 0, .14), 0 4px 9px rgba(0, 0, 0, .2));
 
-    @include transform(rotate(var(--tilt, 0deg)));
+    // Every state lists the same transform functions in the same order. A state
+    // that drops one makes the browser interpolate decomposed matrices instead of
+    // each function, which reintroduces a translation and drifts the card vertically.
+    @include transform(translateX(0) rotate(var(--tilt, 0deg)) scale(1));
     @include transition(transform 200ms ease-out);
 
     &:hover:not(:disabled) {
       background: #fff;
       // Come fully into view and straighten up when reached for, so the whole
       // title can be read.
-      @include transform(translateX($card-reveal) rotate(calc(var(--tilt, 0deg) / 3)));
+      @include transform(translateX($card-reveal) rotate(calc(var(--tilt, 0deg) / 3)) scale(1));
     }
 
     &:active,
     &.dragging {
       cursor: grabbing;
-      @include transform(translateX($card-reveal) rotate(var(--tilt, 0deg)) scale(.96));
+      @include transform(translateX($card-reveal) rotate(calc(var(--tilt, 0deg) / 3)) scale(.96));
     }
   }
 
