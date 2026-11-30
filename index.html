@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+
+    <title>Mind-o-scope</title>
+    <meta name="description" content="A zoomable Venn-diagram view of your Freemind Mind Maps. Everything happens in your browser — nothing is uploaded.">
+
+    <!--iOS -->
+    <meta name="apple-mobile-web-app-title" content="Mind-o-scope">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon-precomposed" href="assets/img/app-icons/AppIcon76x76@2x.png">
+
+    <link rel="apple-touch-icon-precomposed" sizes="29x29" href="assets/img/app-icons/AppIcon29x29.png">
+    <link rel="apple-touch-icon-precomposed" sizes="58x58" href="assets/img/app-icons/AppIcon29x29@2x.png">
+
+    <link rel="apple-touch-icon-precomposed" sizes="40x40" href="assets/img/app-icons/AppIcon40x40.png">
+    <link rel="apple-touch-icon-precomposed" sizes="80x80" href="assets/img/app-icons/AppIcon40x40@2x.png">
+
+    <link rel="apple-touch-icon-precomposed" sizes="50x50" href="assets/img/app-icons/AppIcon50x50.png">
+    <link rel="apple-touch-icon-precomposed" sizes="100x100" href="assets/img/app-icons/AppIcon50x50@2x.png">
+
+    <link rel="apple-touch-icon-precomposed" sizes="57x57" href="assets/img/app-icons/AppIcon57x57.png">
+    <link rel="apple-touch-icon-precomposed" sizes="114x114" href="assets/img/app-icons/AppIcon57x57@2x.png">
+
+    <link rel="apple-touch-icon-precomposed" sizes="60x60" href="assets/img/app-icons/AppIcon60x60.png">
+    <link rel="apple-touch-icon-precomposed" sizes="120x120" href="assets/img/app-icons/AppIcon60x60@2x.png">
+
+    <link rel="apple-touch-icon-precomposed" sizes="72x72" href="assets/img/app-icons/AppIcon72x72.png">
+    <link rel="apple-touch-icon-precomposed" sizes="144x144" href="assets/img/app-icons/AppIcon72x72@2x.png">
+
+    <link rel="apple-touch-icon-precomposed" sizes="76x76" href="assets/img/app-icons/AppIcon76x76.png">
+    <link rel="apple-touch-icon-precomposed" sizes="152x152" href="assets/img/app-icons/AppIcon76x76@2x.png">
+
+    <link rel="stylesheet" href="assets/dist/base.css">
+
+    <link rel="stylesheet" href="assets/dist/app.css">
+  </head>
+  <body>
+    <div id="upload">
+      <div class="dropzone" id="dropzone">
+        <div class="dz-message">
+          <span><strong>Drag and drop your .mm file here</strong><br>(or click to choose)</span>
+        </div>
+        <div class="dz-progress"><div class="dz-upload"></div></div>
+        <div class="dz-success-mark"><span>✔</span></div>
+        <div class="dz-error-mark"><span class="icon-times"></span></div>
+        <div class="dz-error-message" role="status"><span></span></div>
+        <input type="file" id="fileInput" name="file" accept=".mm,.xml,application/xml,text/xml"
+               aria-label="Choose a Freemind .mm file">
+      </div>
+      <div id="library" class="library" hidden>
+        <div class="heading">Your Mind Maps</div>
+        <ul class="library-list"></ul>
+        <div class="library-hint"></div>
+      </div>
+    </div>
+    <div id="mindmap">
+      <div id="sidebar">
+        <header>
+          Content
+        </header>
+        <div class="searchbar">
+          <label for="search" class="icon-search"></label>
+          <input type="text" id="search" size="21" maxlength="120" placeholder="Search">
+        </div>
+        <div class="content">
+          <div id="settings">
+            <div class="heading">General</div>
+            <label class="option" type="switch" value="false" for="hideVisited">
+              <input class="tgl" id="hideVisited" name="hideVisited" type="checkbox">
+              <label class="tgl-btn" for="hideVisited"></label>
+              Hide visited nodes
+            </label>
+
+            <label class="option" type="switch" value="false" for="hideLabels">
+              <input class="tgl" id="hideLabels" name="hideLabels" type="checkbox">
+              <label class="tgl-btn" for="hideLabels"></label>
+              Hide Labels
+            </label>
+
+            <label class="option" type="switch" value="false" for="disableTooltip">
+              <input class="tgl" id="disableTooltip" name="disableTooltip" type="checkbox">
+              <label class="tgl-btn" for="disableTooltip"></label>
+              Disable tooltips
+            </label>
+            <div class="heading">Animation</div>
+            <div class="option range">
+              <div>Zoom duration time:</div>
+              <div class="range-field">
+                <input type="range" id="zoomDuration" name="zoomDurationLevel" min="0" max="1500" value="750">
+                <output for="zoomDuration" id="zoomDurationOutput">750</output>
+              </div>
+            </div>
+            <div class="optionbottom">
+              <div class="heading">Mind Map</div>
+              <div class="option button-group justified" role="group">
+                <button type="button" id="download" class="button">Download</button>
+                <button type="button" id="new" class="button">New</button>
+                <button type="button" id="delete" class="button danger">Delete</button>
+              </div>
+            </div>
+            </div>
+            <div class="scrollmask">
+              <div id="treelist" class="show"></div>
+            </div>
+          </div>
+          <footer>
+            <label for="shareURL" class="icon-share-alt"></label>
+            <input type="text" id="shareURL" size="21" readonly
+                   title="Opens this Mind Map again in this browser. To pass it on, use Download.">
+            <button type="button" class="icon-cog button" id="openSettings" aria-label="Settings"></button>
+          </footer>
+        </div>
+        <div class="topUI">
+          <button type="button" id="tourbutton" class="button">Start help tour</button>
+          <button type="button" id="menubutton" class="button">Menu</button>
+        </div>
+        <button type="button" id="searchterm" class="button"></button>
+        <button type="button" id="toRoot" class="button" disabled>Overview</button>
+        <div id="path"><div class="content"></div></div>
+        <div id="content"></div>
+      </div>
+
+    <script src="assets/dist/app.js"></script>
+  </body>
+</html>

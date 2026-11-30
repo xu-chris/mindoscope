@@ -1,0 +1,104 @@
+/**
+ * The list of Mind Maps stored in this browser.
+ *
+ * Storage moved from the server into the browser, so the app has to offer this list
+ * itself — otherwise a stored Mind Map would be unreachable the moment its link was
+ * lost. It borrows the treelist's look so it stays part of the existing UI.
+ */
+.library {
+  position: absolute;
+  top: 50%;
+  margin-top: 270px;
+  left: 50%;
+  width: 500px;
+  margin-left: -250px;
+  font-size: $font-size-normal;
+
+  &[hidden] {
+    display: none;
+  }
+
+  .heading {
+    padding: $padding 0;
+    font-weight: bold;
+    text-transform: uppercase;
+    font-size: $font-size-small;
+    color: lighten(#000, 55%);
+  }
+
+  .library-list {
+    margin: 0;
+    padding: 0;
+    max-height: 150px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+
+    li {
+      list-style: none;
+      position: relative;
+      margin-bottom: 1px;
+      background: #fff;
+      @include transition(box-shadow 100ms ease-out);
+
+      &:hover {
+        @include box-shadow(0 1px 4px -2px rgba(0, 0, 0, 1));
+      }
+    }
+  }
+
+  .library-open {
+    display: block;
+    width: 100%;
+    height: auto;
+    padding: $padding;
+    border-radius: 0;
+    text-align: left;
+    background: transparent;
+    @include box-shadow(none);
+    font-size: $font-size-normal;
+
+    &:hover:not(:disabled):not(.active) {
+      background: transparent;
+    }
+  }
+
+  .library-name {
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding-right: 20px;
+  }
+
+  .library-meta {
+    display: block;
+    font-size: $font-size-small;
+    color: lighten(#000, 55%);
+    margin-top: 2px;
+  }
+
+  .library-delete {
+    position: absolute;
+    top: 50%;
+    margin-top: -12px;
+    right: $padding;
+    height: 25px;
+    width: 25px;
+    padding: 0;
+    background: transparent;
+    @include box-shadow(none);
+    color: lighten(#000, 65%);
+
+    &:hover:not(:disabled) {
+      background: transparent;
+      color: $red;
+    }
+  }
+
+  .library-hint {
+    padding: $padding 0;
+    font-size: $font-size-small;
+    color: lighten(#000, 65%);
+    text-align: center;
+  }
+}
