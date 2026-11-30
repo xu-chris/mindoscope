@@ -1,0 +1,61 @@
+/**
+ * The example Mind Maps, sitting half off the left edge of the window.
+ *
+ * They are meant to look dropped there rather than laid out: each card is tilted by
+ * a small random amount and only its right half is on screen, so it reads as
+ * something to pull into the circle.
+ */
+.examples {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  @include transform(translateY(-50%));
+  z-index: 10;
+
+  .example {
+    display: block;
+    position: relative;
+    // Half the card hangs off the edge, inviting it to be pulled out.
+    margin-left: -95px;
+    margin-bottom: $padding * 2;
+    width: 190px;
+    height: auto;
+    padding: $padding ($padding * 1.5);
+    text-align: left;
+    white-space: normal;
+    cursor: grab;
+    @include transform(rotate(var(--tilt, 0deg)));
+    @include transition(transform 200ms ease-out);
+
+    &:hover:not(:disabled) {
+      // Slide out and straighten up when reached for.
+      @include transform(translateX(70px) rotate(calc(var(--tilt, 0deg) / 3)));
+    }
+
+    &:active,
+    &.dragging {
+      cursor: grabbing;
+      @include transform(translateX(70px) rotate(var(--tilt, 0deg)) scale(.96));
+    }
+  }
+
+  .example-name {
+    display: block;
+    font-weight: bold;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .example-meta {
+    display: block;
+    font-size: $font-size-small;
+    color: lighten(#000, 55%);
+    margin-top: 2px;
+  }
+
+  // The circle already fills a narrow window; the cards would sit on top of it.
+  @media (max-width: 720px) {
+    display: none;
+  }
+}

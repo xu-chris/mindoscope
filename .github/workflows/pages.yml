@@ -35,7 +35,7 @@ jobs:
         run: |
           mkdir -p _site/assets
           cp index.html _site/
-          cp -R assets/dist assets/fonts assets/img _site/assets/
+          cp -R assets/dist assets/fonts assets/img assets/examples _site/assets/
 
       - uses: actions/upload-pages-artifact@v4
         with:
