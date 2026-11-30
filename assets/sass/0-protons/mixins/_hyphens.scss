@@ -1,0 +1,7 @@
+/**
+ * Replaces Bourbon's `hyphens`. Safari still needs the prefix; nothing else does.
+ */
+@mixin hyphens($value: auto) {
+  -webkit-hyphens: $value;
+  hyphens: $value;
+}

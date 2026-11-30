@@ -1,0 +1,7 @@
+/**
+ * Replaces Bourbon's `transition`. Every browser this project targets has supported
+ * unprefixed transitions for a decade, so the vendor prefix is gone.
+ */
+@mixin transition($properties...) {
+  transition: $properties;
+}
