@@ -102,6 +102,7 @@ export function buildMindmap({ record, settings, onReset, onDelete }) {
 
   const $downloadButton = select('#download');
   const $newButton = select('#new');
+  const $homeButton = select('#homebutton');
   const $deleteButton = select('#delete');
 
   /**
@@ -894,6 +895,11 @@ export function buildMindmap({ record, settings, onReset, onDelete }) {
       });
 
     $newButton
+      .on('click', function () {
+        optionNew();
+      });
+
+    $homeButton
       .on('click', function () {
         optionNew();
       });

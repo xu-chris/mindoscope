@@ -13,6 +13,16 @@
     z-index: 1;
   }
 
+  #homebutton {
+    position: absolute;
+    top: 5px;
+    left: $padding;
+    z-index: 9999;
+    width: 30px;
+    text-align: center;
+    @include transform(translateZ(0)); // Hack that prevents disappearing browser button
+  }
+
   .topUI {
     top: 5px;
     right: $padding;
