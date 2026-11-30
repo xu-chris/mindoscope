@@ -1,4 +1,9 @@
 #upload {
   position: relative;
   height: 100%;
+  // The circle alone fills a 500px-tall viewport, so the library below it has to be
+  // reachable by scrolling rather than simply clipped away.
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
 }
