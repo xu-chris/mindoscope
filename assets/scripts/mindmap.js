@@ -40,12 +40,10 @@ export function buildMindmap({ record, settings, onReset, onDelete }) {
   /* Values and sizes */
   const margin = 35;
   const circlePadding = 1.5;
-  const nodePow = 3;
-    // The standard size of a node. Will be used to calc the node size
+  const nodeSizeExponent = 3;
 
   /* IDs and classes */
-  const container = 'content';
-    // The container ID name which holds the graphics
+  const containerId = 'content';
   const sidebar = '#sidebar';
   const menubutton = '#menubutton';
   const overviewButton = '#toRoot';
@@ -84,16 +82,13 @@ export function buildMindmap({ record, settings, onReset, onDelete }) {
   const $upload = select('#upload');
 
   const $mindmap = select('#mindmap');
-  const $container = select('#' + container);
+  const $container = select('#' + containerId);
   const $menubutton = select(menubutton);
-    // The menubutton to show the sidebar
   const $overviewButton = select(overviewButton);
-    // The button to show the overview
   const $searchterm = select('#searchterm');
 
   /* Sidebar */
   const $sb = select(sidebar);
-    // The sidebar for additional content or interactions
   const $settingsElement = $sb.select(settingsElement);
   const $settingsButton = $sb.select(settingsButton);
   const $sbSearchfield = $sb.select('#search');
@@ -151,8 +146,7 @@ export function buildMindmap({ record, settings, onReset, onDelete }) {
        '#61D350',
        '#E58222']);
 
-  // Grey colors for the sidebar
-  const colorgrey = scaleLinear()
+  const rowShade = scaleLinear()
     .domain([0, 8])
     .range(['#FCFCFC', '#D4D4D4'])
     .interpolate(interpolateRgb);
@@ -327,7 +321,6 @@ export function buildMindmap({ record, settings, onReset, onDelete }) {
     window.history.replaceState(null, '', '#' + record.id);
 
     document.getElementById('shareURL').value = url;
-    // set the title of the document (for browser history)
     document.title = title;
   }
 
@@ -350,18 +343,15 @@ export function buildMindmap({ record, settings, onReset, onDelete }) {
         .enter() // this is the D3 foreach loop
           .append('circle') // building the circle for each data node
             .attr('class', function (d) {
-              // set class to node and to leaf (for endpoints) or to root (for stem)
               let output = nodeClass +
                 (d.parent ? d.children ? '' : ' ' + leafClass : ' ' + rootClass);
 
-              // set class to even or to odd, based on its level;
               output += ((d.depth % 2) === 0 ? ' ' + evenClass : ' ' + oddClass);
 
               return output;
             })
             .attr('r', (d) => d.r)
             .style('fill', function (d) {
-              // Setting the color based on the hierarchy
               const key = branchKey.get(d.data) ?? 0;
 
               if (d.children || d.depth === 1) {
@@ -412,30 +402,25 @@ export function buildMindmap({ record, settings, onReset, onDelete }) {
    * @return {Object}          Selection of every built item element
    */
   function drawNodeList(listRoot) {
-    // Options
     const indent = 12;
 
-    // Dynamic variables
     const ul = $sbTreelist.append('ul');
     const nodes = preorder(listRoot);
 
-    // list nodes
     const items = ul.selectAll('li.' + treelistItemClass)
       .data(nodes)
       .enter()
         .append('li')
           .attr('class', function (d) {
-            // set class to node and to leaf (for endpoints) or to root (for stem)
             let output = treelistItemClass +
               (d.parent ? d.children ? '' : ' ' + leafClass : ' ' + rootClass);
 
-            // set class to even or to odd, based on its level;
             output += ((d.depth % 2) === 0 ? ' ' + evenClass : ' ' + oddClass);
 
             return output;
           })
           .style('opacity', 1)
-          .style('background-color', (d) => colorgrey(d.depth));
+          .style('background-color', (d) => rowShade(d.depth));
 
     const values = items.append('span').attr('class', 'value')
       .style('padding-left', (d) => 30 + d.depth * indent + 'px')
@@ -446,7 +431,6 @@ export function buildMindmap({ record, settings, onReset, onDelete }) {
     const rows = items.nodes().map((element) => element.getBoundingClientRect().top);
     const rootTop = rows[0];
 
-    // Calculating variables
     nodes.forEach(function (d, i) {
       d.x = rows[i] - rootTop;
       d.y = d.depth * indent;
@@ -462,12 +446,10 @@ export function buildMindmap({ record, settings, onReset, onDelete }) {
         .style('padding-left', (d) => d.depth * indent + 'px')
         .style('color', (d) => lighten(d.value));
 
-    // tree link nodes
     const listWidth = $sbTreelist.node().getBoundingClientRect().width;
     const listHeight = $sbTreelist.node().getBoundingClientRect().height;
     const listMargin = { top: 16, right: 10, bottom: 10, left: 14 };
 
-    // Interpolation function
     const diagonal = line()
       .x((d) => d.x)
       .y((d) => d.y)
@@ -521,7 +503,6 @@ export function buildMindmap({ record, settings, onReset, onDelete }) {
 
     setPath(d);
 
-    // Do nothing when the old is the new focus
     if (focus === focus0) {
       return;
     }
@@ -532,7 +513,6 @@ export function buildMindmap({ record, settings, onReset, onDelete }) {
       $overviewButton.attr('disabled', null);
     }
 
-    // interpolates the Zoom from current focused node to target node d
     const zoomTransition = transition()
       .duration(event && event.altKey ? zoomDuration * 10 : zoomDuration)
       .tween('zoom', function () {
@@ -543,7 +523,6 @@ export function buildMindmap({ record, settings, onReset, onDelete }) {
         };
       });
 
-    // Arranges which labels are shown
     zoomTransition.selectAll('g.label')
       .filter(function (label) {
         return label.parent === focus || this.style.display === 'inline';
@@ -574,13 +553,11 @@ export function buildMindmap({ record, settings, onReset, onDelete }) {
     // matched on the shared datum rather than on node identity.
     const focused = focus ? focus.data : null;
 
-    // Set the active node element in the list by attaching the class 'active'
     nodelist
       .classed(activeClass, false)
       .filter((d) => d.data === focused)
       .classed(activeClass, true);
 
-    // Set the active node by attaching the class 'active'
     node
       .classed(activeClass, false)
       .filter((d) => d.data === focused)
@@ -652,23 +629,19 @@ export function buildMindmap({ record, settings, onReset, onDelete }) {
 
     closeSettings();
 
-    // First we have to filter the node list
     nodelist
       .classed(hideClass, true)
       .filter((d) => d.data.name.toLowerCase().indexOf(needle) > -1)
       .classed(hideClass, false);
 
-    // Then we have to filter the nodes itself
     node
       .classed(hideClass, true)
       .filter((d) => d.data.name.toLowerCase().indexOf(needle) > -1)
       .classed(hideClass, false);
 
-    // Handle the searchterm if it's not empty
     if (searchterm !== '') {
       $sbTreelist.select('svg')
         .style('display', 'none');
-      // attach the searchterm to the searchterm element in the UI
       $searchterm
         .text(searchterm)
         .classed(showClass, true)
@@ -792,7 +765,6 @@ export function buildMindmap({ record, settings, onReset, onDelete }) {
      * Window Arrangements
      */
 
-    // Resizing the window
     select(window).on('resize.mindmap', function () {
       setSize();
       setSidebarContentHeight();
@@ -807,20 +779,17 @@ export function buildMindmap({ record, settings, onReset, onDelete }) {
      * Basic Visualization interactions
      */
 
-    // Zoom out when user clicks on container
-    select('#' + container)
+    select('#' + containerId)
       .on('click', function (event) {
         zoom(event, root);
         closeSidebar();
       });
 
-    // Zoom back to the overview
     $overviewButton
       .on('click', function (event) {
         zoom(event, root);
       });
 
-    // Mouse Events on circles
     circle
       .on('click', function (event, d) {
         tip.hide();
@@ -846,13 +815,11 @@ export function buildMindmap({ record, settings, onReset, onDelete }) {
      * Sidebar interactions
      */
 
-    // Open the sidebar
     $menubutton
       .on('click', function () {
         toggleSidebar();
       });
 
-    // Mouse events on nodelist elements
     nodelist
       .on('click', function (event, d) {
         if (d.children) {
@@ -882,19 +849,15 @@ export function buildMindmap({ record, settings, onReset, onDelete }) {
           .classed(hoverClass, false);
       });
 
-    // Open the settings pane
     $settingsButton
       .on('click', function () {
         toggleSettings();
       });
 
-    // Handle search inputs
     $sbSearchfield
       .on('input', function (event) {
-        // First zoom out
         zoom(event, root);
 
-        // then: handle the search input and its following actions
         handleSearchInput(this.value);
       });
 
@@ -902,25 +865,21 @@ export function buildMindmap({ record, settings, onReset, onDelete }) {
      * Options
      */
 
-    // Option: hide visited nodes
     $hideVisited
       .on('change', function () {
         optionHideVisited(this.checked);
       });
 
-    // Option: hide labels
     $hideLabels
       .on('change', function () {
         optionHideLabels(this.checked);
       });
 
-    // Option: hide tooltips
     $disableTooltips
       .on('change', function () {
         optionHideTooltips(this.checked);
       });
 
-    // Option: set zoom duration
     $zoomDuration
       .on('input', function () {
         select('#zoomDurationOutput').text(this.value);
@@ -929,25 +888,21 @@ export function buildMindmap({ record, settings, onReset, onDelete }) {
         optionSetZoomDuration(this.value);
       });
 
-    // Handling Download-button clicks
     $downloadButton
       .on('click', function () {
         optionDownload();
       });
 
-    // Handling New-button clicks
     $newButton
       .on('click', function () {
         optionNew();
       });
 
-    // Handling delete-button clicks
     $deleteButton
       .on('click', function () {
         optionDelete();
       });
 
-    // Copying the permalink
     select('#shareURL')
       .on('focus', function () {
         this.setSelectionRange(0, this.value.length);
@@ -968,7 +923,6 @@ export function buildMindmap({ record, settings, onReset, onDelete }) {
           closeSidebar();
         }
       } else if (event.key === 'f' && !typing && !isSidebarOpen) {
-        // f key opens the sidebar and focuses the search input field
         event.preventDefault();
         toggleSidebar();
       }
@@ -996,22 +950,20 @@ export function buildMindmap({ record, settings, onReset, onDelete }) {
    * Sets the size of the visualization and of every single UI element
    */
   function setSize() {
-    // Disable overflow scrolling (hack)
     select('body').style('position', 'relative');
-    // update variables
-    width = document.getElementById(container).offsetWidth;
-    height = document.getElementById(container).offsetHeight;
+    width = document.getElementById(containerId).offsetWidth;
+    height = document.getElementById(containerId).offsetHeight;
     diameter = getDiameter();
 
-    // reset the sizes
-    select('#' + container)
+    select('#' + containerId)
       .select('svg')
         .style('width', width + 'px')
         .style('height', height + 'px')
         .select('g')
           .attr('transform', 'translate(' + (width / 2) + ',' + ((height / 2) + (margin / 2)) + ')'); // centering
 
-    // Apply overflow scrolling hack for iOS
+    // Toggling position between relative and fixed is what stops iOS rubber-banding
+    // the page behind the visualization; measuring needs it relative first.
     select('body').style('position', 'fixed');
 
     setSidebarContentHeight();
@@ -1029,7 +981,6 @@ export function buildMindmap({ record, settings, onReset, onDelete }) {
       .attr('class', activeClass)
       .text(d.data.name);
 
-    // start the recursive call
     getParentPath(d, pathContainer);
 
     /**
@@ -1094,7 +1045,6 @@ export function buildMindmap({ record, settings, onReset, onDelete }) {
    * Sets the sidebar content height
    */
   function setSidebarContentHeight() {
-    // Set nodelist height
     const listheight = (
       height -
         ($sb.select('header').node().getBoundingClientRect().height) -
@@ -1161,18 +1111,16 @@ export function buildMindmap({ record, settings, onReset, onDelete }) {
     // Node size by depth, summed into the parents — the d3 v3 layout did this via its
     // own value accessor. The root is given 0 instead of 1/0 to keep the sum finite.
     root.eachAfter(function (n) {
-      const own = n.depth === 0 ? 0 : Math.pow(1 / n.depth, nodePow);
+      const own = n.depth === 0 ? 0 : Math.pow(1 / n.depth, nodeSizeExponent);
 
       n.value = own + (n.children
         ? n.children.reduce((sum, child) => sum + child.value, 0)
         : 0);
     });
 
-    // Changing Sort
     // Source: http://stackoverflow.com/questions/20736876/controlling-order-of-circles-in-d3-circle-pack-layout-algorithm
     root.sort((a, b) => b.value - a.value);
 
-    // Set sizes of the UI
     setSize();
 
     nodelist = drawNodeList(listRoot);
@@ -1182,16 +1130,12 @@ export function buildMindmap({ record, settings, onReset, onDelete }) {
     pack.size([diameter - margin, diameter - margin]);
     pack(root); // Packing every node into a circle packing layout
 
-    // Set the maximum color domain dimension by recursively calculate it
-    // This is needed to set the maximum level of interpolations
-    colorgrey.domain([0, getDepth(record.tree)]);
+    rowShade.domain([0, getDepth(record.tree)]);
 
-    // Removing the placeholders
     removePlaceholders(root);
 
     const nodes = preorder(root);
 
-    // Centering the one child nodes
     centerNodes(nodes);
 
     nodesByData = new Map(nodes.map((n) => [n.data, n]));
@@ -1207,20 +1151,16 @@ export function buildMindmap({ record, settings, onReset, onDelete }) {
 
     /* Initialize Interactions */
 
-    // Register the nodes
     node = svg.selectAll('circle,g.label');
 
     registerInteractions(root);
 
-    // Set initial zoom to root
     zoomTo([root.x, root.y, root.r * 2 + margin]);
 
-    // Set options
     optionHideVisited($hideVisited.node().checked);
     optionHideLabels($hideLabels.node().checked);
     optionHideTooltips($disableTooltips.node().checked);
 
-    // set the URL to the Mind Map permalink
     title = root.data.name + ' | ' + siteTitle;
     updateURL();
   }
@@ -1253,11 +1193,9 @@ export function buildMindmap({ record, settings, onReset, onDelete }) {
     document.title = siteTitle;
   }
 
-  // First: Showing mindmap site by hiding upload site
   $upload.style('display', 'none');
   $mindmap.style('display', 'block');
 
-  // Initialize everything
   init();
 
   /**
