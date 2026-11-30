@@ -4,6 +4,12 @@
  * Small cards, each tilted by a random amount so the pile looks dropped there
  * rather than laid out, waiting to be pulled into the circle.
  */
+// How much of a card is on screen at rest, and how far it has to travel to be
+// fully visible with a little room to spare from the window edge.
+$card-width: 110px;
+$card-peek: 55px;
+$card-reveal: $card-width - $card-peek + $padding;
+
 .examples {
   position: absolute;
   top: 50%;
@@ -15,9 +21,9 @@
     display: block;
     position: relative;
     // Half the card hangs off the edge, inviting it to be pulled out.
-    margin-left: -55px;
+    margin-left: -($card-width - $card-peek);
     margin-bottom: $padding;
-    width: 110px;
+    width: $card-width;
     height: 85px;
     padding: $padding;
     text-align: left;
@@ -34,14 +40,15 @@
 
     &:hover:not(:disabled) {
       background: #fff;
-      // Slide out and straighten up when reached for.
-      @include transform(translateX(45px) rotate(calc(var(--tilt, 0deg) / 3)));
+      // Come fully into view and straighten up when reached for, so the whole
+      // title can be read.
+      @include transform(translateX($card-reveal) rotate(calc(var(--tilt, 0deg) / 3)));
     }
 
     &:active,
     &.dragging {
       cursor: grabbing;
-      @include transform(translateX(45px) rotate(var(--tilt, 0deg)) scale(.96));
+      @include transform(translateX($card-reveal) rotate(var(--tilt, 0deg)) scale(.96));
     }
   }
 
@@ -50,6 +57,8 @@
     font-weight: bold;
     font-size: $font-size-small;
     line-height: 1.3;
+    // Long names stay on one line per word rather than being cut mid-word.
+    overflow-wrap: break-word;
   }
 
   .example-meta {
