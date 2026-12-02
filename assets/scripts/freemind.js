@@ -67,8 +67,11 @@ function toTree(node) {
  * @return {String}           An encoding label for TextDecoder
  */
 function declaredEncoding(bytes) {
-  const prolog = String.fromCharCode(...bytes.slice(0, 120));
-  const match = /<\?xml[^>]*\bencoding\s*=\s*["']([\w-]+)["']/i.exec(prolog);
+  const start = bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf ? 3 : 0;
+  const prolog = String.fromCharCode(...bytes.slice(start, start + 120));
+  // Anchored: a declaration is only a declaration at the very start of the
+  // document. Unanchored, a comment quoting one would pick the decoder.
+  const match = /^<\?xml[^>]*\bencoding\s*=\s*["']([\w-]+)["']/i.exec(prolog);
 
   return match ? match[1] : 'utf-8';
 }

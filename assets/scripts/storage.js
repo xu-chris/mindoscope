@@ -59,7 +59,9 @@ function transact(db, mode, run) {
  */
 const fallback = {
   put(record) {
-    const stored = { ...record, bytes: toBase64(record.bytes) };
+    const stored = record.bytes
+      ? { ...record, bytes: toBase64(record.bytes) }
+      : { ...record };
 
     window.localStorage.setItem(FALLBACK_PREFIX + record.id, JSON.stringify(stored));
 
@@ -74,7 +76,11 @@ const fallback = {
 
     const stored = JSON.parse(raw);
 
-    return { ...stored, bytes: fromBase64(stored.bytes) };
+    // Leave the field absent for records written before the bytes were kept, so
+    // the download falls through to the text they do hold.
+    return stored.bytes
+      ? { ...stored, bytes: fromBase64(stored.bytes) }
+      : stored;
   },
   remove(id) {
     window.localStorage.removeItem(FALLBACK_PREFIX + id);
@@ -91,10 +97,6 @@ const fallback = {
  * IndexedDB stores the bytes as they are and needs none of this.
  */
 function toBase64(bytes) {
-  if (!bytes) {
-    return '';
-  }
-
   let binary = '';
 
   // Chunked: spreading a multi-megabyte array into one call overflows the stack.
@@ -107,10 +109,6 @@ function toBase64(bytes) {
 
 /** Reads back what `toBase64` wrote. */
 function fromBase64(text) {
-  if (!text) {
-    return new Uint8Array();
-  }
-
   const binary = window.atob(text);
 
   return Uint8Array.from(binary, (character) => character.charCodeAt(0));

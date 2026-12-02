@@ -708,7 +708,10 @@ export function buildMindmap({ record, settings, onReset, onDelete }) {
    * what was dropped in — no server round trip.
    */
   function optionDownload() {
-    const blob = new Blob([record.bytes ?? record.xml], {
+    // Records written before the bytes were kept hold decoded text, and a flag for
+    // the byte order mark that decoding removed.
+    const legacy = record.hasBom ? `\ufeff${record.xml}` : record.xml;
+    const blob = new Blob([record.bytes ?? legacy], {
       type: 'application/x-freemind',
     });
     const url = URL.createObjectURL(blob);
