@@ -1,6 +1,6 @@
 {
   "name": "mind-o-scope",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "description": "An alternative Mind Map visualization inspired by microscopes. Runs entirely in the browser — no server, no upload.",
   "license": "MIT",
   "repository": {

@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.8.1](https://github.com/xu-chris/mindoscope/compare/v0.8.0...v0.8.1) (2026-12-04)
+
+
+### Bug Fixes
+
+* fit the upload screen to a phone ([4aa9baa](https://github.com/xu-chris/mindoscope/commit/4aa9baa306f4e343fefa0c8480b38eb571d6ee06))
+* keep a Mind Map's original bytes ([4f6b9f9](https://github.com/xu-chris/mindoscope/commit/4f6b9f904655806bc4295245dce2d8dcabce1932))
+* keep Mind Maps stored before the bytes were kept downloadable ([9a46b2d](https://github.com/xu-chris/mindoscope/commit/9a46b2df2a18adb0b404547752866fce898507d6))
+
 ## [0.8.0](https://github.com/xu-chris/mindoscope/compare/v0.7.2...v0.8.0) (2026-11-30)
 
 
