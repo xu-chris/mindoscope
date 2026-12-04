@@ -8,6 +8,7 @@
  */
 
 import { EXAMPLE_TYPE } from './examples.js';
+import { decodeFreemind } from './freemind.js';
 
 const MAX_BYTES = 20 * 1024 * 1024;
 
@@ -62,13 +63,11 @@ export function createDropzone({ onFile, onExample, onError }) {
 
     try {
       const buffer = await file.arrayBuffer();
-      const bytes = new Uint8Array(buffer, 0, Math.min(3, buffer.byteLength));
-      const hasBom = bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf;
 
       await onFile(
-        new TextDecoder().decode(buffer),
+        decodeFreemind(buffer),
         file.name.replace(/\.(mm|xml)$/i, ''),
-        { hasBom }
+        { bytes: new Uint8Array(buffer) }
       );
     } catch (error) {
       fail(error.message || 'This file could not be read.');

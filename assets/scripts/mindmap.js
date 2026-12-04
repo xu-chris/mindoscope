@@ -708,10 +708,12 @@ export function buildMindmap({ record, settings, onReset, onDelete }) {
    * what was dropped in — no server round trip.
    */
   function optionDownload() {
-    // TextDecoder drops a leading byte order mark; restore it so the file that
-    // comes back out is the one that went in.
-    const xml = record.hasBom ? `\ufeff${record.xml}` : record.xml;
-    const blob = new Blob([xml], { type: 'application/x-freemind' });
+    // Records written before the bytes were kept hold decoded text, and a flag for
+    // the byte order mark that decoding removed.
+    const legacy = record.hasBom ? `\ufeff${record.xml}` : record.xml;
+    const blob = new Blob([record.bytes ?? legacy], {
+      type: 'application/x-freemind',
+    });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
 

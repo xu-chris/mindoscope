@@ -71,8 +71,4 @@ $card-reveal: $card-width - $card-peek + $padding;
     margin-top: 2px;
   }
 
-  // The circle already fills a small window; the cards would sit on top of it.
-  @media (max-width: 720px), (max-height: 420px) {
-    display: none;
-  }
 }
